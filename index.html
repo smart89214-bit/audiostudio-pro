@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioStudio Pro - YouTube 極速下載 & 影音剪輯工作台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="studio-body">
+    <div class="background-decor">
+        <div class="glow-circle glow-1"></div>
+        <div class="glow-circle glow-2"></div>
+    </div>
+
+    <div class="studio-container">
+        <!-- Top App Navigation -->
+        <header class="studio-header">
+            <div class="logo-group">
+                <div class="logo-icon">🎬</div>
+                <div>
+                    <h1 class="logo-title">AudioStudio <span class="badge-tag">DUAL PRO</span></h1>
+                    <p class="subtitle">YouTube 極速下載器 & 本地影音即時剪輯工作台</p>
+                </div>
+            </div>
+            <div class="module-tabs">
+                <button type="button" class="tab-btn active" id="tab-btn-download">
+                    <span class="tab-icon">📥</span>
+                    <span class="tab-text">YouTube 下載 (MP3/MP4)</span>
+                </button>
+                <button type="button" class="tab-btn" id="tab-btn-editor">
+                    <span class="tab-icon">✂️</span>
+                    <span class="tab-text">影音剪輯工作室</span>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <!-- MODULE 1: YouTube Downloader -->
+            <section id="module-download" class="module-section">
+                <!-- URL Input Section -->
+                <div class="url-input-card card">
+                    <form id="url-form">
+                        <div class="input-wrapper">
+                            <div class="input-icon">🔗</div>
+                            <input type="text" id="youtube-url" placeholder="貼上 YouTube 網址 (例如: https://www.youtube.com/watch?v=...)" required autocomplete="off">
+                            <button type="submit" id="analyze-btn" class="btn primary-btn">
+                                <span class="btn-text">分析影片</span>
+                                <span class="loader-spinner hidden"></span>
+                            </button>
+                        </div>
+                        <div id="url-error" class="error-msg hidden">請輸入正確的 YouTube 影片連結</div>
+                    </form>
+                </div>
+
+                <!-- Video Info & Download Options Card (Hidden until analyzed) -->
+                <div id="yt-result-card" class="yt-result-card card hidden">
+                    <div class="yt-meta-row">
+                        <div class="yt-thumb-wrapper">
+                            <img id="yt-thumb" src="" alt="Thumbnail">
+                            <span class="yt-duration-badge" id="yt-duration-badge">--:--</span>
+                        </div>
+                        <div class="yt-details">
+                            <h2 id="yt-title" class="yt-title">影片標題</h2>
+                            <p id="yt-channel" class="yt-channel">頻道名稱</p>
+                            <span class="tech-pill">解析成功・隨選即載</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Grid: MP3, MP4, or Send to Editor -->
+                    <div class="yt-actions-grid">
+                        <!-- Option 1: Download MP3 -->
+                        <div class="action-card" id="card-dl-mp3">
+                            <div class="action-icon-box audio-icon">🎵</div>
+                            <div class="action-info">
+                                <h3>下載 MP3 音訊</h3>
+                                <p>192kbps 高音質立體聲，適合純音樂、Podcast 與手機鈴聲</p>
+                            </div>
+                            <button type="button" class="btn btn-action-dl" id="btn-dl-mp3">
+                                <span>下載 MP3</span>
+                            </button>
+                        </div>
+
+                        <!-- Option 2: Download MP4 -->
+                        <div class="action-card" id="card-dl-mp4">
+                            <div class="action-icon-box video-icon">🎬</div>
+                            <div class="action-info">
+                                <h3>下載 MP4 影片</h3>
+                                <p>最高畫質與流暢音訊，適合離線珍藏與影片簡報</p>
+                            </div>
+                            <button type="button" class="btn btn-action-dl btn-video-accent" id="btn-dl-mp4">
+                                <span>下載 MP4</span>
+                            </button>
+                        </div>
+
+                        <!-- Option 3: Send directly to Trimmer -->
+                        <div class="action-card feature-card" id="card-send-editor">
+                            <div class="action-icon-box edit-icon">⚡</div>
+                            <div class="action-info">
+                                <h3>直接送入剪輯台</h3>
+                                <p>免手動上傳，下載音訊後立即在專業波形剪輯室打開！</p>
+                            </div>
+                            <button type="button" class="btn btn-action-feature" id="btn-send-editor">
+                                <span>立即剪輯 ➔</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODULE 2: Studio Audio / Video Trimmer -->
+            <section id="module-editor" class="module-section hidden">
+                <!-- Dropzone for Uploading MP3/MP4 -->
+                <div id="dropzone" class="dropzone-card card">
+                    <input type="file" id="file-input" accept="audio/*,video/*" class="hidden">
+                    <div class="dropzone-content">
+                        <div class="drop-icon">📂</div>
+                        <h2 class="drop-title">拖曳音樂或影片檔案至此</h2>
+                        <p class="drop-subtitle">支援 MP3, WAV, M4A, FLAC, AAC 音訊檔，以及 MP4, MOV, WebM 影片檔</p>
+                        <button type="button" class="btn primary-btn" id="btn-browse-file">
+                            <span>選擇本地檔案 (零延遲秒開)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Editor Workspace (Shows up once file is selected) -->
+                <div id="editor-workspace" class="editor-workspace hidden">
+                    <!-- Loaded File Info Bar -->
+                    <div class="loaded-file-bar card">
+                        <div class="file-summary">
+                            <span class="file-icon" id="file-type-icon">🎵</span>
+                            <div class="file-texts">
+                                <h3 id="loaded-file-name" class="loaded-file-name">檔案名稱</h3>
+                                <div class="file-meta-row">
+                                    <span id="loaded-file-size" class="meta-tag">大小: --</span>
+                                    <span id="loaded-file-duration" class="meta-tag highlight-tag">總長度: --:--</span>
+                                    <span id="selection-duration-pill" class="meta-tag success-tag">已選取: 00:00.0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-tool" id="btn-change-file">更換檔案</button>
+                    </div>
+
+                    <!-- Video Preview Player (Visible only for Video Files) -->
+                    <div id="video-preview-card" class="video-preview-card card hidden">
+                        <div class="video-container">
+                            <video id="editor-video-player" playsinline controls></video>
+                        </div>
+                    </div>
+
+                    <!-- Waveform Canvas Stage (MyEdit Style) -->
+                    <div class="waveform-stage card">
+                        <!-- Stage Top Toolbar: Zoom & View Controls -->
+                        <div class="stage-top-bar">
+                            <div class="zoom-controls">
+                                <span class="bar-label">波形縮放:</span>
+                                <button type="button" class="btn-tool" id="btn-zoom-out" title="縮小波形">🔍-</button>
+                                <input type="range" id="zoom-slider" min="10" max="250" value="50" step="10">
+                                <button type="button" class="btn-tool" id="btn-zoom-in" title="放大波形">🔍+</button>
+                                <span class="zoom-val" id="zoom-val-text">1.0x</span>
+                            </div>
+
+                            <div class="stage-shortcuts">
+                                <button type="button" class="btn-tool" id="btn-select-all">全選</button>
+                                <button type="button" class="btn-tool" id="btn-reset-selection">重置選區 (30s)</button>
+                            </div>
+                        </div>
+
+                        <!-- Waveform Viewport Wrapper -->
+                        <div class="waveform-viewport-wrapper">
+                            <!-- Time Ruler (Timeline) -->
+                            <div id="wave-timeline" class="wave-timeline"></div>
+                            
+                            <!-- Main Waveform -->
+                            <div id="waveform" class="waveform-inner"></div>
+
+                            <!-- Waveform Loading Glass Overlay -->
+                            <div class="waveform-loading-overlay hidden" id="waveform-loading">
+                                <div class="spinner-pulse"></div>
+                                <span class="loading-text">正在繪製音訊波形...</span>
+                            </div>
+                        </div>
+
+                        <!-- Cursor Hover Time Indicator -->
+                        <div class="hover-time-readout" id="hover-time-readout">點擊波形即可跳轉至該時間點播放</div>
+                    </div>
+
+                    <!-- Bottom Studio Control & Action Bar (MyEdit Style) -->
+                    <div class="studio-toolbar card">
+                        <!-- Left: Playback Section -->
+                        <div class="playback-section">
+                            <div class="transport-buttons">
+                                <button type="button" class="btn-round" id="btn-rewind" title="倒帶至選區起點">
+                                    <span>⏮</span>
+                                </button>
+                                <button type="button" class="btn-round primary-play" id="btn-play-pause" title="播放 / 暫停 (空白鍵)">
+                                    <span id="play-pause-icon">▶</span>
+                                </button>
+                                <button type="button" class="btn-round" id="btn-stop-player" title="停止播放">
+                                    <span>⏹</span>
+                                </button>
+                            </div>
+                            <div class="timecode-display">
+                                <span class="time-current-lcd" id="time-current">00:00.0</span>
+                                <span class="time-sep">/</span>
+                                <span class="time-total-lcd" id="time-duration">00:00.0</span>
+                            </div>
+                        </div>
+
+                        <!-- Center: Fine-Tuning Steppers (Start/End) -->
+                        <div class="trim-fine-tune-section">
+                            <!-- Start Point Card -->
+                            <div class="point-card">
+                                <div class="point-header">
+                                    <span class="point-badge start-badge">開始點 [起]</span>
+                                    <button type="button" class="btn-ghost-sm" id="set-start-playhead">設為目前播放點</button>
+                                </div>
+                                <div class="stepper-group">
+                                    <button type="button" class="btn-step" data-target="start" data-delta="-1.0">-1s</button>
+                                    <button type="button" class="btn-step" data-target="start" data-delta="-0.1">-0.1s</button>
+                                    <input type="number" id="start-time-input" min="0" step="0.1" value="0.0">
+                                    <button type="button" class="btn-step" data-target="start" data-delta="0.1">+0.1s</button>
+                                    <button type="button" class="btn-step" data-target="start" data-delta="1.0">+1s</button>
+                                </div>
+                            </div>
+
+                            <!-- End Point Card -->
+                            <div class="point-card">
+                                <div class="point-header">
+                                    <span class="point-badge end-badge">結束點 [訖]</span>
+                                    <button type="button" class="btn-ghost-sm" id="set-end-playhead">設為目前播放點</button>
+                                </div>
+                                <div class="stepper-group">
+                                    <button type="button" class="btn-step" data-target="end" data-delta="-1.0">-1s</button>
+                                    <button type="button" class="btn-step" data-target="end" data-delta="-0.1">-0.1s</button>
+                                    <input type="number" id="end-time-input" min="0" step="0.1" value="0.0">
+                                    <button type="button" class="btn-step" data-target="end" data-delta="0.1">+0.1s</button>
+                                    <button type="button" class="btn-step" data-target="end" data-delta="1.0">+1s</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Audio Effects & Export Button -->
+                        <div class="export-section">
+                            <div class="effects-toggles" id="effects-group">
+                                <label class="toggle-control" title="在開頭自動淡入 2 秒">
+                                    <input type="checkbox" id="chk-fade-in" checked>
+                                    <span class="toggle-switch"></span>
+                                    <span class="toggle-label">淡入 (Fade In)</span>
+                                </label>
+                                <label class="toggle-control" title="在結尾自動淡出 2 秒">
+                                    <input type="checkbox" id="chk-fade-out" checked>
+                                    <span class="toggle-switch"></span>
+                                    <span class="toggle-label">淡出 (Fade Out)</span>
+                                </label>
+                            </div>
+                            <button type="button" id="btn-export-file" class="btn export-btn">
+                                <span class="export-icon">💾</span>
+                                <span class="btn-text">匯出剪輯檔案</span>
+                                <span class="loader-spinner hidden"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="studio-footer">
+            <p>AudioStudio 2026 - 雙架構設計：YouTube 下載器 + 本地零延遲影音剪輯工作台</p>
+        </footer>
+    </div>
+
+    <!-- Download/Export Progress Dialog -->
+    <div id="progress-overlay" class="overlay hidden">
+        <div class="overlay-card">
+            <div class="overlay-glow"></div>
+            <h3 class="overlay-title" id="overlay-title">正在處理中...</h3>
+            <p class="overlay-subtitle" id="overlay-subtitle">由本機高效轉碼引擎處理中</p>
+            <div class="progress-container">
+                <div class="progress-bar-indeterminate"></div>
+            </div>
+            <p class="progress-status" id="overlay-status">請稍候...</p>
+            <button type="button" id="btn-cancel-task" class="btn secondary-btn compact-btn">取消</button>
+        </div>
+    </div>
+
+    <!-- Wavesurfer.js v7 Core + Plugins -->
+    <script src="https://unpkg.com/wavesurfer.js@7"></script>
+    <script src="https://unpkg.com/wavesurfer.js@7/dist/plugins/regions.min.js"></script>
+    <script src="https://unpkg.com/wavesurfer.js@7/dist/plugins/timeline.min.js"></script>
+    <script src="https://unpkg.com/wavesurfer.js@7/dist/plugins/hover.min.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>

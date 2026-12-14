@@ -1,0 +1,19 @@
+{
+  "name": "audiostudio-pro",
+  "version": "2.0.0",
+  "description": "YouTube 極速 MP3/MP4 下載器 & 本地影音即時剪輯工作台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "youtube",
+    "mp3-cutter",
+    "video-trimmer",
+    "wavesurfer",
+    "ffmpeg",
+    "yt-dlp"
+  ],
+  "author": "",
+  "license": "MIT"
+}
